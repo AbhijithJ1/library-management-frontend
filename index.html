@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LibraManager — Modern Library Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #6366f1;
+            --accent2: #818cf8;
+        }
+
+        .light {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --accent: #4f46e5;
+            --accent2: #6366f1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.45s ease, color 0.45s ease;
+            overflow-x: hidden;
+        }
+
+        /* ---- THEME TRANSITION ---- */
+        *,
+        *::before,
+        *::after {
+            transition: background-color 0.4s ease, border-color 0.4s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* ---- HERO CANVAS ---- */
+        #heroCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Floating book cards */
+        .book-float {
+            position: absolute;
+            border-radius: 8px;
+            animation: bookFloat linear infinite;
+            opacity: 0.18;
+        }
+
+        @keyframes bookFloat {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: .18;
+            }
+
+            50% {
+                opacity: .32;
+            }
+
+            100% {
+                transform: translateY(-80vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        /* Orbit rings */
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(99, 102, 241, .18);
+            animation: orbitSpin linear infinite;
+        }
+
+        @keyframes orbitSpin {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* Glowing orb */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbPulse ease-in-out infinite alternate;
+        }
+
+        @keyframes orbPulse {
+            from {
+                opacity: .25;
+                transform: scale(1);
+            }
+
+            to {
+                opacity: .45;
+                transform: scale(1.15);
+            }
+        }
+
+        /* ---- HERO TEXT ANIMATIONS ---- */
+        @keyframes heroFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-hero-1 {
+            animation: heroFadeUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.1s both;
+        }
+
+        .animate-hero-2 {
+            animation: heroFadeUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.3s both;
+        }
+
+        .animate-hero-3 {
+            animation: heroFadeUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.5s both;
+        }
+
+        .animate-hero-4 {
+            animation: heroFadeUp 0.8s cubic-bezier(.22, 1, .36, 1) 0.7s both;
+        }
+
+        /* ---- ROLE CARDS ---- */
+        .role-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.28s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.28s ease;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .07) 0%, transparent 60%);
+            border-radius: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .role-card:hover {
+            transform: translateY(-8px) scale(1.03);
+        }
+
+        .role-card:hover::before {
+            opacity: 0;
+        }
+
+        .role-card .card-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(50px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .role-card:hover .card-glow {
+            opacity: .35;
+        }
+
+        /* ---- TYPING CURSOR ---- */
+        .type-cursor::after {
+            content: '|';
+            animation: blink 0.9s step-end infinite;
+            color: var(--accent2);
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        /* ---- GRADIENT TEXT ---- */
+        .grad-text {
+            background: linear-gradient(135deg, #818cf8 0%, #a78bfa 40%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ---- STATS COUNTER ---- */
+        @keyframes statIn {
+            from {
+                opacity: 0;
+                transform: scale(.8) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .stat-item {
+            animation: statIn 0.6s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .stat-item:nth-child(1) {
+            animation-delay: 1.0s;
+        }
+
+        .stat-item:nth-child(2) {
+            animation-delay: 1.15s;
+        }
+
+        .stat-item:nth-child(3) {
+            animation-delay: 1.30s;
+        }
+
+        .stat-item:nth-child(4) {
+            animation-delay: 1.45s;
+        }
+
+        /* ---- FEATURES SECTION ---- */
+        @keyframes featureIn {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-card {
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+            animation: featureIn 0.7s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, .12);
+            border-color: rgba(99, 102, 241, .4);
+        }
+
+        /* ---- NAV ---- */
+        .nav-glass {
+            background: rgba(15, 23, 42, .75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            transition: background 0.3s ease;
+        }
+
+        .light .nav-glass {
+            background: rgba(241, 245, 249, .85);
+            border-bottom: 1px solid rgba(0, 0, 0, .07);
+        }
+
+        /* ---- THEME TOGGLE ---- */
+        .theme-btn {
+            width: 44px;
+            height: 24px;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .theme-btn .knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+        }
+
+        .light .theme-btn .knob {
+            transform: translateX(20px);
+        }
+
+        /* ---- BOOK ILLUSTRATION SVG ---- */
+        @keyframes floatUpDown {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-3deg);
+            }
+
+            50% {
+                transform: translateY(-18px) rotate(3deg);
+            }
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 12px rgba(99, 102, 241, .5));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 28px rgba(99, 102, 241, .9));
+            }
+        }
+
+        @keyframes pageFlip {
+
+            0%,
+            100% {
+                transform: scaleX(1);
+            }
+
+            50% {
+                transform: scaleX(-1);
+            }
+        }
+
+        @keyframes particleRise {
+            from {
+                transform: translateY(0);
+                opacity: .8;
+            }
+
+            to {
+                transform: translateY(-60px);
+                opacity: 0;
+            }
+        }
+
+        .book-illustration {
+            animation: floatUpDown 4s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
+        }
+
+        .particle {
+            animation: particleRise 2.5s ease-out infinite;
+        }
+
+        .particle:nth-child(2) {
+            animation-delay: .5s;
+        }
+
+        .particle:nth-child(3) {
+            animation-delay: 1.0s;
+        }
+
+        .particle:nth-child(4) {
+            animation-delay: 1.5s;
+        }
+
+        .particle:nth-child(5) {
+            animation-delay: 2.0s;
+        }
+
+        /* ---- SCANLINE OVERLAY (subtle) ---- */
+        #heroCanvas::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(99, 102, 241, .012) 3px, rgba(99, 102, 241, .012) 4px);
+            pointer-events: none;
+        }
+
+        /* ---- SCROLL INDICATOR ---- */
+        @keyframes scrollBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+                opacity: .7;
+            }
+
+            50% {
+                transform: translateY(6px);
+                opacity: 1;
+            }
+        }
+
+        .scroll-ind {
+            animation: scrollBounce 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================== NAVBAR ================== -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50 px-6 lg:px-16 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <span class="font-bold text-lg" style="color:var(--text)">LibraManager</span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#features" class="text-sm font-medium" style="color:var(--muted)">Features</a>
+            <a href="#roles" class="text-sm font-medium" style="color:var(--muted)">Portal</a>
+            <a href="#stats" class="text-sm font-medium" style="color:var(--muted)">Stats</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- Dark/Light Toggle -->
+            <div class="flex items-center gap-2">
+                <svg class="w-4 h-4" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 6.343l-.707-.707m12.728 12.728l-.707-.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <div class="theme-btn bg-indigo-600" onclick="toggleTheme()" id="themeToggle">
+                    <div class="knob"></div>
+                </div>
+                <svg class="w-4 h-4" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </div>
+            <a href="login.html"
+                class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-500 transition-colors">
+                Sign In
+            </a>
+        </div>
+    </nav>
+
+    <!-- ================== HERO SECTION ================== -->
+    <section class="relative min-h-screen flex items-center overflow-hidden pt-20">
+
+        <!-- Background Canvas -->
+        <div id="heroCanvas">
+            <!-- Glow Orbs -->
+            <div class="glow-orb"
+                style="width:520px;height:520px;top:10%;left:-10%;background:radial-gradient(circle,rgba(99,102,241,.35),transparent);animation-duration:5s;">
+            </div>
+            <div class="glow-orb"
+                style="width:380px;height:380px;top:50%;right:-8%;background:radial-gradient(circle,rgba(139,92,246,.3),transparent);animation-duration:7s;animation-delay:1s;">
+            </div>
+            <div class="glow-orb"
+                style="width:260px;height:260px;bottom:5%;left:35%;background:radial-gradient(circle,rgba(56,189,248,.25),transparent);animation-duration:6s;animation-delay:2s;">
+            </div>
+
+            <!-- Orbit Rings -->
+            <div class="orbit-ring" style="width:600px;height:600px;top:50%;left:65%;animation-duration:22s;"></div>
+            <div class="orbit-ring"
+                style="width:420px;height:420px;top:50%;left:65%;animation-duration:14s;animation-direction:reverse;border-color:rgba(139,92,246,.15);">
+            </div>
+            <div class="orbit-ring"
+                style="width:240px;height:240px;top:50%;left:65%;animation-duration:9s;border-color:rgba(56,189,248,.2);">
+            </div>
+
+            <!-- Floating book rectangles (generated by JS) -->
+            <div id="floatingBooks"></div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-16 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+                <!-- Left: Text Content -->
+                <div>
+                    <div class="animate-hero-1 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold mb-6"
+                        style="background:rgba(99,102,241,.15);color:#818cf8;border:1px solid rgba(99,102,241,.3);">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                        Next-Gen Library Management Platform
+                    </div>
+
+                    <h1 class="animate-hero-2 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6"
+                        style="color:var(--text)">
+                        The Smart Way to<br />
+                        <span class="grad-text type-cursor" id="typeTarget">Manage Libraries</span>
+                    </h1>
+
+                    <p class="animate-hero-3 text-base lg:text-lg leading-relaxed mb-8 max-w-lg"
+                        style="color:var(--muted)">
+                        A powerful, modern platform for libraries. Manage books, members, issues, returns, and fines —
+                        all from a unified admin dashboard.
+                    </p>
+
+                    <div class="animate-hero-4 flex flex-wrap gap-3">
+                        <a href="#roles"
+                            class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-500 transition-all hover:shadow-lg hover:shadow-indigo-600/30 hover:-translate-y-0.5">
+                            Access Portal →
+                        </a>
+                        <a href="#features"
+                            class="px-6 py-3 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5"
+                            style="background:var(--surface);color:var(--text);border:1px solid var(--border);">
+                            Explore Features
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Animated Book Illustration -->
+                <div class="hidden lg:flex items-center justify-center">
+                    <div class="relative w-96 h-96">
+                        <!-- Main Book SVG -->
+                        <div class="book-illustration absolute inset-0 flex items-center justify-center">
+                            <svg viewBox="0 0 320 280" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                class="w-full h-full">
+                                <!-- Book shadow -->
+                                <ellipse cx="160" cy="265" rx="90" ry="12" fill="rgba(99,102,241,.15)" />
+
+                                <!-- Book body left page -->
+                                <rect x="40" y="50" width="115" height="185" rx="6" fill="#1e293b"
+                                    stroke="rgba(99,102,241,.5)" stroke-width="1.5" />
+                                <!-- Left page lines -->
+                                <line x1="60" y1="85" x2="135" y2="85" stroke="rgba(99,102,241,.25)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="100" x2="135" y2="100" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="115" x2="120" y2="115" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="130" x2="135" y2="130" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="145" x2="110" y2="145" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="160" x2="135" y2="160" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="175" x2="125" y2="175" stroke="rgba(99,102,241,.2)" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <line x1="60" y1="190" x2="135" y2="190" stroke="rgba(99,102,241,.15)"
+                                    stroke-width="1.5" stroke-linecap="round" />
+                                <!-- Left page bookmark -->
+                                <polygon points="130,50 145,50 145,75 137.5,68 130,75" fill="#6366f1" opacity="0.8" />
+
+                                <!-- Spine -->
+                                <rect x="150" y="48" width="20" height="189" rx="3" fill="url(#spineGrad)" />
+                                <defs>
+                                    <linearGradient id="spineGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#4338ca" />
+                                        <stop offset="100%" stop-color="#6366f1" />
+                                    </linearGradient>
+                                    <linearGradient id="rightGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#1e293b" />
+                                        <stop offset="100%" stop-color="#0f172a" />
+                                    </linearGradient>
+                                    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+                                        <stop offset="0%" stop-color="rgba(99,102,241,0.6)" />
+                                        <stop offset="100%" stop-color="transparent" />
+                                    </radialGradient>
+                                </defs>
+
+                                <!-- Book body right page -->
+                                <rect x="165" y="50" width="115" height="185" rx="6" fill="url(#rightGrad)"
+                                    stroke="rgba(99,102,241,.5)" stroke-width="1.5" />
+                                <!-- Right page content: mini dashboard -->
+                                <rect x="180" y="70" width="85" height="14" rx="3" fill="rgba(99,102,241,.3)" />
+                                <rect x="180" y="90" width="60" height="8" rx="2" fill="rgba(99,102,241,.15)" />
+                                <rect x="180" y="105" width="75" height="8" rx="2" fill="rgba(99,102,241,.15)" />
+                                <!-- Mini bar chart on right page -->
+                                <rect x="180" y="125" width="12" height="30" rx="2" fill="rgba(99,102,241,.5)" />
+                                <rect x="196" y="135" width="12" height="20" rx="2" fill="rgba(139,92,246,.5)" />
+                                <rect x="212" y="118" width="12" height="37" rx="2" fill="rgba(56,189,248,.5)" />
+                                <rect x="228" y="128" width="12" height="27" rx="2" fill="rgba(99,102,241,.4)" />
+                                <!-- Chart baseline -->
+                                <line x1="180" y1="157" x2="244" y2="157" stroke="rgba(99,102,241,.25)"
+                                    stroke-width="1" />
+
+                                <!-- Floating glow circle behind book -->
+                                <circle cx="160" cy="143" r="100" fill="url(#glowGrad)" opacity="0.4" />
+                            </svg>
+                        </div>
+
+                        <!-- Floating particles around book -->
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 320 280" overflow="visible">
+                            <!-- Orbiting dots -->
+                            <circle cx="80" cy="60" r="5" fill="#6366f1" opacity="0.7" class="particle">
+                                <animateTransform attributeName="transform" type="rotate" from="0 160 143"
+                                    to="360 160 143" dur="8s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx="80" cy="60" r="3" fill="#a78bfa" opacity="0.5" class="particle">
+                                <animateTransform attributeName="transform" type="rotate" from="90 160 143"
+                                    to="450 160 143" dur="6s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx="80" cy="60" r="4" fill="#38bdf8" opacity="0.6" class="particle">
+                                <animateTransform attributeName="transform" type="rotate" from="180 160 143"
+                                    to="540 160 143" dur="10s" repeatCount="indefinite" />
+                            </circle>
+                            <!-- Rising sparkles -->
+                            <g transform="translate(140,30)">
+                                <circle r="2.5" fill="#818cf8" opacity="0.7">
+                                    <animate attributeName="cy" values="0;-40" dur="2.5s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0.7;0" dur="2.5s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </g>
+                            <g transform="translate(170,20)">
+                                <circle r="2" fill="#c4b5fd" opacity="0.6">
+                                    <animate attributeName="cy" values="0;-35" dur="2s" begin="0.6s"
+                                        repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0.6;0" dur="2s" begin="0.6s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </g>
+                            <g transform="translate(190,35)">
+                                <circle r="1.5" fill="#7dd3fc" opacity="0.5">
+                                    <animate attributeName="cy" values="0;-30" dur="3s" begin="1.2s"
+                                        repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="0.5;0" dur="3s" begin="1.2s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </g>
+                        </svg>
+
+                        <!-- Badge chips floating around -->
+                        <div class="absolute -top-4 -right-4 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-indigo-600 shadow-lg shadow-indigo-600/40 animate-bounce"
+                            style="animation-duration:2.2s">
+                            📚 1,240 Books
+                        </div>
+                        <div class="absolute -bottom-2 -left-8 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-emerald-600 shadow-lg shadow-emerald-600/40 animate-bounce"
+                            style="animation-duration:2.8s;animation-delay:.5s">
+                            ✓ Smart Tracking
+                        </div>
+                        <div class="absolute top-1/2 -right-10 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-violet-600 shadow-lg shadow-violet-600/40 animate-bounce"
+                            style="animation-duration:3.1s;animation-delay:1s">
+                            ⚡ Real-time
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scroll indicator -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 scroll-ind flex flex-col items-center gap-1">
+                <p class="text-xs font-medium" style="color:var(--muted)">Explore</p>
+                <svg class="w-4 h-4" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================== STATS STRIP ================== -->
+    <section id="stats" class="py-12 border-y" style="background:var(--surface); border-color:var(--border);">
+        <div class="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="stat-item text-center">
+                <p class="text-4xl font-black grad-text">1,240+</p>
+                <p class="text-sm font-medium mt-1" style="color:var(--muted)">Books Managed</p>
+            </div>
+            <div class="stat-item text-center">
+                <p class="text-4xl font-black grad-text">320+</p>
+                <p class="text-sm font-medium mt-1" style="color:var(--muted)">Active Members</p>
+            </div>
+            <div class="stat-item text-center">
+                <p class="text-4xl font-black grad-text">98%</p>
+                <p class="text-sm font-medium mt-1" style="color:var(--muted)">Return Rate</p>
+            </div>
+            <div class="stat-item text-center">
+                <p class="text-4xl font-black grad-text">24/7</p>
+                <p class="text-sm font-medium mt-1" style="color:var(--muted)">System Uptime</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================== ROLE CARDS (PORTAL) ================== -->
+    <section id="roles" class="py-20 px-6 lg:px-16">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <p class="text-xs font-bold tracking-[0.2em] uppercase mb-3" style="color:#818cf8">Choose Your Portal
+                </p>
+                <h2 class="text-3xl lg:text-5xl font-black mb-4" style="color:var(--text)">Access Your Dashboard</h2>
+                <p class="text-base max-w-xl mx-auto" style="color:var(--muted)">
+                    Each role has a tailored experience. Select your profile to continue.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- ADMIN CARD -->
+                <a href="login.html?role=admin" class="role-card block p-8 border"
+                    style="background:var(--surface);border-color:var(--border);">
+                    <div class="card-glow w-40 h-40 -top-8 -right-8 bg-indigo-500"></div>
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 text-2xl"
+                        style="background:rgba(99,102,241,.15);">⚙️</div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-4"
+                        style="background:rgba(99,102,241,.15);color:#818cf8;">
+                        SUPER ADMIN
+                    </div>
+                    <h3 class="text-xl font-bold mb-2" style="color:var(--text)">Admin Portal</h3>
+                    <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">Full system control. Manage
+                        books, members, issue records, fine reports, and system settings.</p>
+                    <div class="flex items-center gap-2 text-sm font-semibold text-indigo-400">
+                        Sign In as Admin <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- FACULTY CARD -->
+                <a href="login.html?role=faculty" class="role-card block p-8 border"
+                    style="background:var(--surface);border-color:var(--border);">
+                    <div class="card-glow w-40 h-40 -top-8 -right-8 bg-violet-500"></div>
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 text-2xl"
+                        style="background:rgba(139,92,246,.15);">🎓</div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-4"
+                        style="background:rgba(139,92,246,.15);color:#a78bfa;">
+                        FACULTY
+                    </div>
+                    <h3 class="text-xl font-bold mb-2" style="color:var(--text)">Faculty Portal</h3>
+                    <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">Browse the catalog, request
+                        books, track your borrowings and due dates from one place.</p>
+                    <div class="flex items-center gap-2 text-sm font-semibold text-violet-400">
+                        Sign In as Faculty <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- STUDENT CARD -->
+                <a href="login.html?role=student" class="role-card block p-8 border"
+                    style="background:var(--surface);border-color:var(--border);">
+                    <div class="card-glow w-40 h-40 -top-8 -right-8 bg-sky-500"></div>
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 text-2xl"
+                        style="background:rgba(56,189,248,.15);">📖</div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-4"
+                        style="background:rgba(56,189,248,.15);color:#38bdf8;">
+                        STUDENT
+                    </div>
+                    <h3 class="text-xl font-bold mb-2" style="color:var(--text)">Student Portal</h3>
+                    <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">Search books, view your issued
+                        books, check due dates, and pay fines — all in one portal.</p>
+                    <div class="flex items-center gap-2 text-sm font-semibold text-sky-400">
+                        Sign In as Student <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================== FEATURES ================== -->
+    <section id="features" class="py-20 px-6 lg:px-16" style="background:var(--surface);">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <p class="text-xs font-bold tracking-[0.2em] uppercase mb-3" style="color:#818cf8">Why LibraManager</p>
+                <h2 class="text-3xl lg:text-5xl font-black" style="color:var(--text)">Everything You Need</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="feature-card" style="animation-delay:.05s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(99,102,241,.15)">📊</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Live Dashboard Analytics</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">Chart.js powered bar and doughnut
+                        charts showing monthly issue trends and live availability.</p>
+                </div>
+                <div class="feature-card" style="animation-delay:.12s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(139,92,246,.15)">🔍</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Smart Book Search</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">Real-time search by title, author, or
+                        genre with instant table filtering.</p>
+                </div>
+                <div class="feature-card" style="animation-delay:.20s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(56,189,248,.15)">⚡</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Instant Issue & Return</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">Issue books to students or faculty
+                        with one click. Auto-calculate fines on return.</p>
+                </div>
+                <div class="feature-card" style="animation-delay:.28s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(52,211,153,.15)">💰</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Auto Fine Calculation</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">₹5/day overdue fines calculated
+                        automatically. Track paid vs pending with color coding.</p>
+                </div>
+                <div class="feature-card" style="animation-delay:.36s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(251,191,36,.15)">🌙</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Dark & Light Modes</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">Elegant theme toggle with smooth CSS
+                        transitions. Preference saved in localStorage.</p>
+                </div>
+                <div class="feature-card" style="animation-delay:.44s">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4"
+                        style="background:rgba(239,68,68,.15)">📱</div>
+                    <h4 class="font-bold mb-2" style="color:var(--text)">Fully Responsive</h4>
+                    <p class="text-sm leading-relaxed" style="color:var(--muted)">Works flawlessly on desktop, tablet,
+                        and mobile. Collapsible sidebar on small screens.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================== FOOTER ================== -->
+    <footer class="py-10 px-6 border-t text-center" style="border-color:var(--border);">
+        <div class="flex items-center justify-center gap-2 mb-2">
+            <div class="w-6 h-6 rounded-md bg-indigo-600 flex items-center justify-center">
+                <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <span class="font-bold text-sm" style="color:var(--text)">LibraManager</span>
+        </div>
+        <p class="text-xs" style="color:var(--muted)">© 2026 LibraManager. Modern Library Management.</p>
+    </footer>
+
+    <script>
+        // ─── THEME ───────────────────────────────────────────────
+        const html = document.getElementById('htmlRoot');
+        const saved = localStorage.getItem('lm-theme') || 'dark';
+        if (saved === 'light') html.classList.add('light');
+
+        function toggleTheme() {
+            html.classList.toggle('light');
+            localStorage.setItem('lm-theme', html.classList.contains('light') ? 'light' : 'dark');
+        }
+
+        // ─── FLOATING BOOKS ──────────────────────────────────────
+        const colors = ['#6366f1', '#8b5cf6', '#38bdf8', '#34d399', '#f59e0b'];
+        const container = document.getElementById('floatingBooks');
+        for (let i = 0; i < 18; i++) {
+            const el = document.createElement('div');
+            const w = 18 + Math.random() * 22;
+            const h = w * (1.3 + Math.random() * 0.4);
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            el.className = 'book-float';
+            el.style.cssText = `
+    width:${w}px;height:${h}px;
+    left:${Math.random() * 100}%;
+    top:${80 + Math.random() * 30}vh;
+    background:${color};
+    border-radius:3px 7px 7px 3px;
+    animation-duration:${8 + Math.random() * 12}s;
+    animation-delay:-${Math.random() * 10}s;
+    border-left: 3px solid rgba(255,255,255,.2);
+  `;
+            container.appendChild(el);
+        }
+
+        // ─── TYPING ANIMATION ────────────────────────────────────
+        const phrases = ['Manage Libraries', 'Track Members', 'Issue Books', 'Monitor Fines', 'Power Knowledge'];
+        let pIdx = 0, cIdx = 0, deleting = false;
+        const typeTarget = document.getElementById('typeTarget');
+
+        function typeStep() {
+            const phrase = phrases[pIdx];
+            if (!deleting) {
+                typeTarget.textContent = phrase.slice(0, ++cIdx);
+                if (cIdx === phrase.length) { deleting = true; setTimeout(typeStep, 1800); return; }
+            } else {
+                typeTarget.textContent = phrase.slice(0, --cIdx);
+                if (cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; }
+            }
+            setTimeout(typeStep, deleting ? 55 : 90);
+        }
+        typeStep();
+    </script>
+</body>
+
+</html>
