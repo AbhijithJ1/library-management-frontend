@@ -1,0 +1,23 @@
+{
+  "name": "sqlui2.0",
+  "version": "1.0.0",
+  "description": "Welcome to **LibraManager**, a beautifully designed, modern, and fully functional vanilla web frontend for a Library Management System.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AbhijithJ1/library-management-frontend.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AbhijithJ1/library-management-frontend/issues"
+  },
+  "homepage": "https://github.com/AbhijithJ1/library-management-frontend#readme",
+  "devDependencies": {
+    "tailwindcss": "^4.2.1"
+  }
+}

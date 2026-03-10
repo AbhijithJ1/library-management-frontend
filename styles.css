@@ -1,4 +1,4 @@
-/* FOUC Prevention */
+/* FOUC Prevention & SVG Fallbacks */
 .hidden {
   display: none !important;
 }
@@ -6,6 +6,11 @@
 svg {
   max-width: 100%;
   height: auto;
+}
+
+/* Fallback for icons if Tailwind fails */
+svg:not([style*="width"]) {
+  width: 24px;
 }
 
 /* ============================================================
